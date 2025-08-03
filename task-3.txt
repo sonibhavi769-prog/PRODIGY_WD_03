@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tic-Tac-Toe</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    #game {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 10px;
+    }
+    .cell {
+      background-color: white;
+      border: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+    .cell:hover {
+      background-color: #ddd;
+    }
+    .cell.disabled {
+      cursor: default;
+      color: #555;
+    }
+    #status {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      height: 1.5em; /* to keep space consistent */
+    }
+    #restartBtn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+    #restartBtn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tic-Tac-Toe</h1>
+  <div id="game" aria-label="Tic Tac Toe board" role="grid">
+    <!-- 9 cells will be created by JavaScript -->
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <button id="restartBtn">Restart Game</button>
+
+  <script>
+    const gameContainer = document.getElementById('game');
+    const statusDiv = document.getElementById('status');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let board; // array of 9 elements representing the board cells ('' / 'X' / 'O')
+    let currentPlayer; // 'X' or 'O'
+    let gameActive; // boolean to control if moves are allowed
+
+    // Winning combinations by cell indices
+    const winningCombos = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],  // rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],  // columns
+      [0, 4, 8], [2, 4, 6]              // diagonals
+    ];
+
+    function initializeGame() {
+      board = ['', '', '', '', '', '', '', '', ''];
+      currentPlayer = 'X';
+      gameActive = true;
+      statusDiv.textContent = `Player ${currentPlayer}'s turn`;
+
+      // Clear existing cells if any
+      gameContainer.innerHTML = '';
+
+      // Create cells and attach event listeners
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.setAttribute('data-index', i);
+        cell.setAttribute('role', 'gridcell');
+        cell.setAttribute('tabindex', '0');
+        cell.addEventListener('click', handleCellClick);
+        cell.addEventListener('keydown', handleCellKeyDown);
+        gameContainer.appendChild(cell);
+      }
+    }
+
+    function handleCellClick(e) {
+      const index = e.target.getAttribute('data-index');
+      if (!gameActive || board[index] !== '') {
+        return;
+      }
+      makeMove(index);
+    }
+
+    // Allow keyboard input (Enter or Space) to select cell
+    function handleCellKeyDown(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.target.click();
+      }
+    }
+
+    function makeMove(index) {
+      board[index] = currentPlayer;
+      const cell = gameContainer.querySelector(`.cell[data-index='${index}']`);
+      cell.textContent = currentPlayer;
+      cell.classList.add('disabled');
+
+      if (checkWin()) {
+        statusDiv.textContent = `Player ${currentPlayer} wins! 🎉`;
+        gameActive = false;
+        highlightWinningCells();
+      } else if (board.every(cell => cell !== '')) {
+        statusDiv.textContent = "It's a draw! 🤝";
+        gameActive = false;
+      } else {
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusDiv.textContent = `Player ${currentPlayer}'s turn`;
+      }
+    }
+
+    function checkWin() {
+      return winningCombos.some(combo => {
+        const [a, b, c] = combo;
+        return (
+          board[a] === currentPlayer &&
+          board[a] === board[b] &&
+          board[a] === board[c]
+        );
+      });
+    }
+
+    function highlightWinningCells() {
+      winningCombos.forEach(combo => {
+        const [a, b, c] = combo;
+        if (
+          board[a] === currentPlayer &&
+          board[a] === board[b] &&
+          board[a] === board[c]
+        ) {
+          combo.forEach(index => {
+            const cell = gameContainer.querySelector(`.cell[data-index='${index}']`);
+            cell.style.backgroundColor = '#90ee90'; // light green highlight
+          });
+        }
+      });
+    }
+
+    restartBtn.addEventListener('click', () => {
+      initializeGame();
+    });
+
+    // Initialize the game on page load
+    initializeGame();
+  </script>
+
+</body>
+</html>
